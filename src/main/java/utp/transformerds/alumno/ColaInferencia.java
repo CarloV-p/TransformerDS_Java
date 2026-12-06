@@ -4,13 +4,49 @@ import utp.transformerds.ds.Estructuras;
 import utp.transformerds.ds.Solicitud;
 
 public final class ColaInferencia implements Estructuras.Cola {
-    // TODO: implementa FIFO con nodos y referencias al frente y al final.
-    public void encolar(Solicitud solicitud) { throw pendiente(); }
-    public Solicitud frente() { throw pendiente(); }
-    public Solicitud desencolar() { throw pendiente(); }
-    public int cantidad() { throw pendiente(); }
 
-    private static UnsupportedOperationException pendiente() {
-        return new UnsupportedOperationException("Completa ColaInferencia.java");
+    private static final class Nodo {
+        final Solicitud dato;
+        Nodo siguiente;
+
+        Nodo(Solicitud dato) {
+            this.dato = dato;
+        }
+    }
+
+    private Nodo frente;
+    private Nodo fin;
+    private int tamanio;
+
+    public void encolar(Solicitud solicitud) {
+        Nodo nuevo = new Nodo(solicitud);
+        if (fin == null) {
+            frente = nuevo;
+        } else {
+            fin.siguiente = nuevo;
+        }
+        fin = nuevo;
+        tamanio++;
+    }
+
+    public Solicitud frente() {
+        return frente == null ? null : frente.dato;
+    }
+
+    public Solicitud desencolar() {
+        if (frente == null) {
+            return null;
+        }
+        Solicitud dato = frente.dato;
+        frente = frente.siguiente;
+        if (frente == null) {
+            fin = null;
+        }
+        tamanio--;
+        return dato;
+    }
+
+    public int cantidad() {
+        return tamanio;
     }
 }

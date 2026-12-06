@@ -4,13 +4,40 @@ import utp.transformerds.ds.Estructuras;
 import utp.transformerds.ds.Resultado;
 
 public final class PilaHistorial implements Estructuras.Pila {
-    // TODO: implementa LIFO con nodos y una referencia a la cima.
-    public void apilar(Resultado resultado) { throw pendiente(); }
-    public Resultado cima() { throw pendiente(); }
-    public Resultado desapilar() { throw pendiente(); }
-    public int cantidad() { throw pendiente(); }
 
-    private static UnsupportedOperationException pendiente() {
-        return new UnsupportedOperationException("Completa PilaHistorial.java");
+    private static final class Nodo {
+        final Resultado dato;
+        final Nodo debajo;
+
+        Nodo(Resultado dato, Nodo debajo) {
+            this.dato = dato;
+            this.debajo = debajo;
+        }
+    }
+
+    private Nodo tope;
+    private int tamanio;
+
+    public void apilar(Resultado resultado) {
+        tope = new Nodo(resultado, tope);
+        tamanio++;
+    }
+
+    public Resultado cima() {
+        return tope == null ? null : tope.dato;
+    }
+
+    public Resultado desapilar() {
+        if (tope == null) {
+            return null;
+        }
+        Resultado dato = tope.dato;
+        tope = tope.debajo;
+        tamanio--;
+        return dato;
+    }
+
+    public int cantidad() {
+        return tamanio;
     }
 }
