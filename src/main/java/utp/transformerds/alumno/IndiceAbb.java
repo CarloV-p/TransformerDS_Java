@@ -3,9 +3,12 @@ package utp.transformerds.alumno;
 import utp.transformerds.ds.Estructuras;
 import utp.transformerds.ds.Resultado;
 
-// ABB sin balanceo, ordenado por ID.
-// Usa ciclos para que una secuencia de IDs ordenados no cause StackOverflowError.
-// Altura: árbol vacío = 0 y un nodo = 1.
+/**
+ * Índice de resultados como Árbol Binario de Búsqueda (sin balanceo), ordenado por ID.
+ * Se implementa con ciclos (sin recursión) para que un árbol degenerado, por ejemplo
+ * al insertar IDs ya ordenados, no provoque StackOverflowError.
+ * Convención de altura (la misma que IndiceAvl): árbol vacío = 0, un solo nodo = 1.
+ */
 public final class IndiceAbb implements Estructuras.Indice {
 
     private static final class Nodo {
@@ -21,7 +24,7 @@ public final class IndiceAbb implements Estructuras.Indice {
     private Nodo raiz;
     private int cantidad;
 
-    // Inserta si el ID es nuevo. Si es null o ya existe, devuelve false. O(h).
+    /** Inserta si el ID es nuevo. Devuelve false si es null o si el ID ya existe. O(h). */
     public boolean insertar(Resultado resultado) {
         if (resultado == null) {
             return false;
@@ -56,7 +59,7 @@ public final class IndiceAbb implements Estructuras.Indice {
         return true;
     }
 
-    // Busca por ID y devuelve el resultado; si no existe, devuelve null. O(h).
+    /** Devuelve el resultado con ese ID o null. O(h). */
     public Resultado buscar(long id) {
         Nodo actual = raiz;
         while (actual != null) {
@@ -69,7 +72,7 @@ public final class IndiceAbb implements Estructuras.Indice {
         return null;
     }
 
-    // Elimina un nodo con 0, 1 o 2 hijos. Si no existe, devuelve false. O(h).
+    /** Elimina el nodo con ese ID (0, 1 o 2 hijos). Devuelve false si no existe. O(h). */
     public boolean eliminar(long id) {
         Nodo padre = null;
         Nodo actual = raiz;
@@ -81,8 +84,8 @@ public final class IndiceAbb implements Estructuras.Indice {
             return false;
         }
 
-        // Si tiene dos hijos, reemplazamos por el sucesor inorden.
-        // El sucesor es el menor nodo del subárbol derecho.
+        // Dos hijos: se copia el sucesor inorden (el menor del subárbol derecho)
+        // y luego se quita el nodo del sucesor, que tiene a lo sumo un hijo.
         if (actual.izquierdo != null && actual.derecho != null) {
             Nodo padreSucesor = actual;
             Nodo sucesor = actual.derecho;
@@ -95,7 +98,7 @@ public final class IndiceAbb implements Estructuras.Indice {
             actual = sucesor;
         }
 
-        // Aquí el nodo tiene como máximo un hijo y lo reemplazamos.
+        // Ahora 'actual' tiene como máximo un hijo: se reemplaza por ese hijo.
         Nodo hijo = actual.izquierdo != null ? actual.izquierdo : actual.derecho;
         if (padre == null) {
             raiz = hijo;
@@ -108,11 +111,10 @@ public final class IndiceAbb implements Estructuras.Indice {
         return true;
     }
 
-    // Devuelve un arreglo nuevo ordenado por ID ascendente. O(n).
+    /** Arreglo nuevo con todos los resultados ordenados por ID ascendente. O(n). */
     public Resultado[] enOrden() {
         Resultado[] salida = new Resultado[cantidad];
-        // Pila manual: el ABB puede degenerar en una lista.
-        Nodo[] pila = new Nodo[cantidad];
+        Nodo[] pila = new Nodo[cantidad];   // pila explícita: en el peor caso el árbol es una lista
         int tope = 0;
         int posicion = 0;
         Nodo actual = raiz;
@@ -132,7 +134,7 @@ public final class IndiceAbb implements Estructuras.Indice {
         return cantidad;
     }
 
-    // Calcula la altura por niveles. Vacío = 0 y un nodo = 1. O(n).
+    /** Altura del árbol por niveles (vacío = 0, un nodo = 1). O(n). */
     public int altura() {
         if (raiz == null) {
             return 0;
